@@ -1,4 +1,4 @@
-# Resolver Royale
+# Resolver Royale 🏆 
 
 A cross-platform DNS benchmark that races 22 public resolvers against your current DNS and tells you which one is actually fastest from your location.
 
