@@ -16,6 +16,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // ─── ANSI Colors ──────────────────────────────────────────────────────────────
@@ -418,20 +419,39 @@ func printResults(results []result) {
 
 func printWinner(osName string, results []result) {
 	w := results[0]
-	line := func(label, value string) {
-		fmt.Printf("%s║%s     %s%-12s%s %s%s%s\n", lgreen, reset, lblue, label, reset, white, value, reset)
+	// Each row: colored text + visible column count (ANSI codes take no space).
+	type row struct {
+		text string
+		cols int
 	}
-	fmt.Printf("%s╔══════════════════════════════════════════════════════╗%s\n", lgreen, reset)
-	fmt.Printf("%s║%s  %s%s🏆  Best DNS: %s%s\n", lgreen, reset, bold, yellow, w.Name, reset)
-	line("IP:", w.IP)
-	line("Avg Latency:", fmt.Sprintf("%.1f ms", w.Avg))
-	line("Median:", fmt.Sprintf("%.1f ms", w.Med))
-	line("Jitter:", fmt.Sprintf("%.0f ms", w.Jitter))
-	line("Reliability:", fmt.Sprintf("%.0f%%", w.Rel))
-	line("Privacy:", w.Privacy)
-	line("DNSSEC:", w.DNSSEC)
-	fmt.Printf("%s║%s     %s%-12s%s %s%.1f (%s)%s\n", lgreen, reset, lblue, "Score:", reset, lgreen, w.Score, letterGrade(w.Score), reset)
-	fmt.Printf("%s╚══════════════════════════════════════════════════════╝%s\n", lgreen, reset)
+	title := "  🏆  Best DNS: " + w.Name
+	rows := []row{{fmt.Sprintf("%s%s%s%s", bold, yellow, title, reset), utf8.RuneCountInString(title) + 1}} // 🏆 is 2 cols wide
+	add := func(label, value, color string) {
+		rows = append(rows, row{
+			fmt.Sprintf("     %s%-12s%s %s%s%s", lblue, label, reset, color, value, reset),
+			18 + utf8.RuneCountInString(value),
+		})
+	}
+	add("IP:", w.IP, white)
+	add("Avg Latency:", fmt.Sprintf("%.1f ms", w.Avg), white)
+	add("Median:", fmt.Sprintf("%.1f ms", w.Med), white)
+	add("Jitter:", fmt.Sprintf("%.0f ms", w.Jitter), white)
+	add("Reliability:", fmt.Sprintf("%.0f%%", w.Rel), white)
+	add("Privacy:", w.Privacy, white)
+	add("DNSSEC:", w.DNSSEC, white)
+	add("Score:", fmt.Sprintf("%.1f (%s)", w.Score, letterGrade(w.Score)), lgreen)
+
+	// Grow box to fit longest row (e.g. IPv6 address), 2 cols right padding.
+	width := 54
+	for _, r := range rows {
+		width = max(width, r.cols+2)
+	}
+	bar := strings.Repeat("═", width)
+	fmt.Printf("%s╔%s╗%s\n", lgreen, bar, reset)
+	for _, r := range rows {
+		fmt.Printf("%s║%s%s%s%s║%s\n", lgreen, reset, r.text, strings.Repeat(" ", width-r.cols), lgreen, reset)
+	}
+	fmt.Printf("%s╚%s╝%s\n", lgreen, bar, reset)
 	fmt.Println()
 
 	if w.Current {
@@ -499,7 +519,7 @@ func main() {
 	fmt.Printf("  %sCurrent DNS:%s  %s%s%s\n", bold, reset, lmagenta, ip, reset)
 	fmt.Printf("  %sSource file:%s  %s%s%s\n\n", bold, reset, dim, source, reset)
 	fmt.Printf("  %sOS detected: %s | Iterations: %d×%d queries/server | Timeout: %s%s\n\n", dim, osName, iterations, len(domains), timeout, reset)
-	fmt.Printf("  %sBenchmarking %d servers in parallel …%s\n\n", yellow, len(list), reset)
+	fmt.Printf("  %sBenchmarking %d servers in parallel ...%s\n\n", yellow, len(list), reset)
 
 	// One goroutine per server; queries within a server stay sequential.
 	ch := make(chan result)
