@@ -350,7 +350,7 @@ func applyDNS(osName, ip string) {
 		return
 	}
 	if !hasNmcli() {
-		fmt.Printf("%s⚠ NetworkManager not found. Manually edit /etc/resolv.conf:%s\n", yellow, reset)
+		fmt.Printf("%s⚠️ NetworkManager not found. Manually edit /etc/resolv.conf:%s\n", yellow, reset)
 		fmt.Printf("  %snameserver %s%s\n", bold, ip, reset)
 		return
 	}
@@ -372,7 +372,7 @@ func restoreDNS(osName string) {
 		return
 	}
 	if !hasNmcli() {
-		fmt.Printf("%s⚠ NetworkManager not found; nothing to restore.%s\n", yellow, reset)
+		fmt.Printf("%s⚠️ NetworkManager not found; nothing to restore.%s\n", yellow, reset)
 		return
 	}
 	con := activeConnection()
@@ -385,7 +385,7 @@ func restoreDNS(osName string) {
 func printBanner() {
 	fmt.Println()
 	fmt.Printf("%s╔══════════════════════════════════════════════════════╗%s\n", lcyan, reset)
-	fmt.Printf("%s║%s  %s%s⚡  Resolver Royale  —  Mac / Ubuntu / RHEL%s         %s║%s\n", lcyan, reset, bold, white, reset, lcyan, reset)
+	fmt.Printf("%s║%s  %s%s⚡️  Resolver Royale  —  Mac / Ubuntu / RHEL%s         %s║%s\n", lcyan, reset, bold, white, reset, lcyan, reset)
 	fmt.Printf("%s╚══════════════════════════════════════════════════════╝%s\n", lcyan, reset)
 	fmt.Println()
 }
