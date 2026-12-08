@@ -18,7 +18,7 @@ Supported on macOS, Ubuntu/Debian, and RHEL/Rocky/CentOS.
   Current DNS:  192.168.1.1
   Source file:  /etc/resolv.conf
 
-  Benchmarking 23 servers — this takes ~1–2 minutes …
+  Benchmarking 23 servers — in parallel …
 
   Rank  Name                      IP               Avg    Med    Jitter  Rel%   Score  Grade
   ────  ────────────────────────  ───────────────  ─────  ─────  ──────  ─────  ─────  ─────
@@ -37,29 +37,23 @@ Supported on macOS, Ubuntu/Debian, and RHEL/Rocky/CentOS.
 ## Usage
 
 ```bash
+# Build (Go 1.23+, no other dependencies)
+go build -o resolver-royale .
+
 # Run the benchmark
-./dns-benchmark.sh
+./resolver-royale
 
 # Apply the fastest DNS (requires sudo)
-sudo ./dns-benchmark.sh --apply
+sudo ./resolver-royale --apply
 
 # Restore DHCP defaults
-sudo ./dns-benchmark.sh --restore
+sudo ./resolver-royale --restore
 ```
 
-### Requirements
-
-- `dig` and `bc`
+Cross-compile for another machine:
 
 ```bash
-# Ubuntu/Debian
-sudo apt install -y dnsutils bc
-
-# RHEL/Rocky/CentOS
-sudo dnf install -y bind-utils bc
-
-# macOS
-brew install bind
+GOOS=linux GOARCH=amd64 go build -o resolver-royale-linux .
 ```
 
 ## License
