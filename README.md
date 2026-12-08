@@ -1,4 +1,4 @@
-# Resolver Royale 🏆 
+# Resolver Royale
 
 A cross-platform DNS benchmark that races 22 public resolvers against your current DNS and tells you which one is actually fastest from your location.
 
@@ -16,7 +16,7 @@ Resolver Royale fires 50 queries per server (5 iterations across 10 popular doma
   Current DNS:  192.168.1.1
   Source file:  /etc/resolv.conf
 
-  Benchmarking 23 servers in parallel …
+  Benchmarking 23 servers in parallel ...
 
   Rank  Name                      IP               Avg    Med    Jitter  Rel%   Score  Grade
   ────  ────────────────────────  ───────────────  ─────  ─────  ──────  ─────  ─────  ─────
